@@ -731,6 +731,256 @@
       background: var(--accent);
     }
 
+    /* Journey Section: Glass World Map + Bottom-Left Compass Accent */
+    .journey-section {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .journey-stage {
+      position: relative;
+      width: 100%;
+    }
+
+    .journey-glass {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(0.5rem, 1.5vw, 1rem);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      cursor: zoom-in;
+    }
+
+    .journey-map-inner {
+      position: relative;
+      width: 100%;
+      transform-origin: 65.5% 54%;
+      transform: scale(1);
+      will-change: transform;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .journey-glass:hover .journey-map-inner {
+      transform: scale(1.78);
+    }
+
+    .journey-map-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      opacity: 0.54;
+      filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5));
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .journey-glass:hover .journey-map-img {
+      opacity: 0.88;
+      filter: drop-shadow(0 14px 38px rgba(255, 255, 255, 0.14));
+    }
+
+    .journey-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 3;
+      width: clamp(10px, 1.05vw, 14px);
+      perspective: 320px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .journey-pin::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -2px;
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 59, 48, 0.78);
+      box-shadow: 0 0 7px rgba(255, 59, 48, 0.92);
+      animation: pinPulse 2.6s ease-out infinite;
+    }
+
+    .journey-pin img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+      animation: pinSpin3D 5.6s linear infinite;
+    }
+
+    .journey-pin--delay-1 img,
+    .journey-pin--delay-1::after {
+      animation-delay: -1.4s;
+    }
+
+    .journey-pin--delay-2 img,
+    .journey-pin--delay-2::after {
+      animation-delay: -2.8s;
+    }
+
+    .journey-pin--delay-3 img,
+    .journey-pin--delay-3::after {
+      animation-delay: -4.2s;
+    }
+
+    @keyframes pinSpin3D {
+      0% {
+        transform: rotateY(0deg);
+      }
+      100% {
+        transform: rotateY(360deg);
+      }
+    }
+
+    @keyframes pinPulse {
+      0% {
+        transform: translateX(-50%) scale(0.7);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateX(-50%) scale(2.6);
+        opacity: 0;
+      }
+    }
+
+    button.journey-pin {
+      border: none;
+      background: transparent;
+      padding: 0;
+      outline: none;
+    }
+
+    button.journey-pin:hover img,
+    button.journey-pin.is-active img {
+      filter: drop-shadow(0 0 8px rgba(255, 90, 31, 0.95)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    button.journey-pin.is-active::after {
+      background: rgba(255, 168, 76, 0.95);
+      box-shadow: 0 0 12px rgba(255, 120, 48, 1);
+    }
+
+    .journey-flight-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .journey-flight-glow {
+      fill: none;
+      stroke: rgba(255, 90, 31, 0.42);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 7 6;
+    }
+
+    .journey-flight-line {
+      fill: none;
+      stroke: rgba(255, 246, 232, 0.96);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 6 5;
+    }
+
+    .journey-plane {
+      position: absolute;
+      width: clamp(22px, 2.5vw, 34px);
+      height: auto;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      left: 77.7%;
+      top: 66.2%;
+      transform: translate(-50%, -50%) rotate(180deg) scale(0.75);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.68));
+      will-change: transform, left, top, opacity;
+      transition: opacity 0.28s ease;
+    }
+
+    .journey-plane.is-visible {
+      opacity: 1;
+    }
+
+    .journey-route-badge {
+      position: absolute;
+      right: clamp(0.75rem, 2vw, 1.5rem);
+      bottom: clamp(0.75rem, 2vw, 1.5rem);
+      z-index: 5;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(20, 15, 12, 0.72);
+      border: 1px solid rgba(255, 240, 224, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .journey-route-badge.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .journey-route-badge span {
+      color: var(--accent);
+      margin: 0 0.35rem;
+    }
+
+    .journey-compass {
+      position: absolute;
+      left: clamp(-0.5rem, -1.5vw, -1.25rem);
+      bottom: clamp(-0.5rem, -1.5vw, -1.25rem);
+      width: clamp(86px, 12.5vw, 168px);
+      height: auto;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.94;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
+      animation: compassSway 9s ease-in-out infinite;
+    }
+
+    @keyframes compassSway {
+      0%, 100% {
+        transform: rotate(-3deg) translateY(0);
+      }
+      50% {
+        transform: rotate(3deg) translateY(-4px);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .journey-compass {
+        left: 0.5rem;
+        bottom: -1.1rem;
+        width: 78px;
+      }
+
+      .journey-section {
+        min-height: auto;
+      }
+    }
+
     /* Section 4: Client Feedback */
     .feedback-grid {
       display: grid;
@@ -1364,6 +1614,7 @@
           <li><a href="#home" class="legible">Home</a></li>
           <li><a href="#about" class="legible">About</a></li>
           <li><a href="#projects" class="legible">Projects</a></li>
+          <li><a href="#journey" class="legible">Journey</a></li>
           <li><a href="#skills" class="legible">Skills</a></li>
         </ul>
         <a href="#contact" class="pill-btn pill-btn--light">
@@ -1471,6 +1722,111 @@
               <p class="project-card-caption legible">Guru &amp; Pimpinan LPQ<br />Insan Al-Mukaromah</p>
             </a>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journey Section: Translucent Glass World Map + Brass Compass -->
+    <section id="journey" class="section journey-section" aria-label="Journey">
+      <div class="container">
+        <div class="section-head-center reveal">
+          <p class="section-eyebrow legible">Journey</p>
+          <h2 class="section-title legible">Jejak Langkah &amp; Pengabdian</h2>
+          <p class="section-subtext legible">
+            Menghubungkan pengalaman lintas bidang dari Indonesia menuju berbagai penjuru dunia.
+          </p>
+        </div>
+
+        <div class="journey-stage reveal">
+          <div class="journey-glass">
+            <div class="journey-map-inner" id="journey-map-inner">
+              <img
+                src="/assets/aistudio/World_map_white.png"
+                alt="Peta dunia perjalanan"
+                class="journey-map-img"
+                loading="lazy"
+              />
+
+              <!-- Curved dashed flight path overlay (matches 2200x1207 map aspect ratio) -->
+              <svg
+                class="journey-flight-svg"
+                viewBox="0 0 1000 548.6"
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              >
+                <defs>
+                  <mask id="flight-reveal-mask" maskUnits="userSpaceOnUse">
+                    <path
+                      id="flight-mask-path"
+                      d=""
+                      fill="none"
+                      stroke="#ffffff"
+                      stroke-width="16"
+                      stroke-linecap="round"
+                    />
+                  </mask>
+                </defs>
+                <path
+                  id="flight-glow-path"
+                  class="journey-flight-glow"
+                  d=""
+                  mask="url(#flight-reveal-mask)"
+                />
+                <path
+                  id="flight-dashed-path"
+                  class="journey-flight-line"
+                  d=""
+                  mask="url(#flight-reveal-mask)"
+                />
+              </svg>
+
+              <!-- Animated airplane sprite -->
+              <img
+                id="journey-plane"
+                src="/assets/aistudio/airplane_64a7195b.png"
+                alt=""
+                aria-hidden="true"
+                class="journey-plane"
+              />
+
+              <!-- Single 3D rotating red location pin per country/city -->
+              <button type="button" class="journey-pin is-origin" data-name="Indonesia" data-x="77.7" data-y="66.2" style="left: 77.7%; top: 66.2%;" title="Indonesia (Asal)" aria-label="Indonesia">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Indonesia" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-1" data-name="China" data-x="76.3" data-y="46.7" style="left: 76.3%; top: 46.7%;" title="China" aria-label="Terbang dari Indonesia ke China">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="China" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-2" data-name="Saudi Arabia" data-x="59.6" data-y="51.0" style="left: 59.6%; top: 51.0%;" title="Saudi Arabia" aria-label="Terbang dari Indonesia ke Saudi Arabia">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Saudi Arabia" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-3" data-name="Dubai" data-x="62.4" data-y="50.1" style="left: 62.4%; top: 50.1%;" title="Dubai" aria-label="Terbang dari Indonesia ke Dubai">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Dubai" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-1" data-name="Abu Dhabi" data-x="62.0" data-y="50.8" style="left: 62.0%; top: 50.8%;" title="Abu Dhabi" aria-label="Terbang dari Indonesia ke Abu Dhabi">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Abu Dhabi" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-2" data-name="Oman" data-x="63.1" data-y="52.8" style="left: 63.1%; top: 52.8%;" title="Oman" aria-label="Terbang dari Indonesia ke Oman">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Oman" />
+              </button>
+              <button type="button" class="journey-pin" data-name="Egypt" data-x="55.2" data-y="49.7" style="left: 55.2%; top: 49.7%;" title="Egypt" aria-label="Terbang dari Indonesia ke Egypt">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Egypt" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-3" data-name="Ethiopia" data-x="58.0" data-y="59.3" style="left: 58.0%; top: 59.3%;" title="Ethiopia" aria-label="Terbang dari Indonesia ke Ethiopia">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Ethiopia" />
+              </button>
+              <button type="button" class="journey-pin journey-pin--delay-1" data-name="Turki" data-x="56.8" data-y="42.0" style="left: 56.8%; top: 42.0%;" title="Turki" aria-label="Terbang dari Indonesia ke Turki">
+                <img src="/assets/aistudio/icon_location_552f9519.png" alt="Turki" />
+              </button>
+            </div>
+            <div id="journey-route-badge" class="journey-route-badge" aria-live="polite"></div>
+          </div>
+          <img
+            src="/assets/aistudio/compass_af056200.png"
+            alt=""
+            aria-hidden="true"
+            class="journey-compass"
+            loading="lazy"
+          />
         </div>
       </div>
     </section>
@@ -1863,6 +2219,7 @@
           <li><a href="#home">Home</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#projects">Projects</a></li>
+          <li><a href="#journey">Journey</a></li>
           <li><a href="#skills">Skills</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -2227,6 +2584,116 @@
 
       window.addEventListener('hashchange', syncDetailView);
       syncDetailView();
+    })();
+  </script>
+  <script>
+    (() => {
+      const ORIGIN = { name: 'Indonesia', x: 77.7, y: 66.2 };
+      const VB_W = 1000;
+      const VB_H = 548.6;
+      const DURATION = 1950;
+
+      const glowPath = document.getElementById('flight-glow-path');
+      const dashedPath = document.getElementById('flight-dashed-path');
+      const maskPath = document.getElementById('flight-mask-path');
+      const plane = document.getElementById('journey-plane');
+      const badge = document.getElementById('journey-route-badge');
+      const pins = document.querySelectorAll('.journey-pin');
+
+      let rafId = null;
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function clearFlight() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        glowPath.setAttribute('d', '');
+        dashedPath.setAttribute('d', '');
+        maskPath.setAttribute('d', '');
+        plane.classList.remove('is-visible');
+        badge.classList.remove('is-visible');
+        pins.forEach((p) => p.classList.remove('is-active'));
+      }
+
+      function flyTo(destPin) {
+        const destName = destPin.dataset.name;
+        if (destName === ORIGIN.name) {
+          clearFlight();
+          return;
+        }
+
+        const x0 = (ORIGIN.x / 100) * VB_W;
+        const y0 = (ORIGIN.y / 100) * VB_H;
+        const x1 = (parseFloat(destPin.dataset.x) / 100) * VB_W;
+        const y1 = (parseFloat(destPin.dataset.y) / 100) * VB_H;
+
+        const mx = (x0 + x1) / 2;
+        const my = (y0 + y1) / 2;
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const cx = mx;
+        const cy = Math.max(24, my - Math.max(40, dist * 0.3));
+
+        const d = `M ${x0.toFixed(1)} ${y0.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+
+        pins.forEach((p) => p.classList.remove('is-active'));
+        destPin.classList.add('is-active');
+
+        glowPath.setAttribute('d', d);
+        dashedPath.setAttribute('d', d);
+        maskPath.setAttribute('d', d);
+
+        const totalLen = maskPath.getTotalLength();
+        maskPath.style.strokeDasharray = `${totalLen} ${totalLen}`;
+        maskPath.style.strokeDashoffset = `${totalLen}`;
+
+        badge.innerHTML = `${ORIGIN.name}<span>&rarr;</span>${destName}`;
+        badge.classList.add('is-visible');
+        plane.classList.add('is-visible');
+
+        const startTime = performance.now();
+
+        function step(now) {
+          const raw = Math.min(1, (now - startTime) / DURATION);
+          const t = easeInOutCubic(raw);
+          const len = t * totalLen;
+
+          maskPath.style.strokeDashoffset = `${totalLen - len}`;
+
+          const pt = maskPath.getPointAtLength(len);
+          const ptPrev = maskPath.getPointAtLength(Math.max(0, len - 2));
+          const ptNext = maskPath.getPointAtLength(Math.min(totalLen, len + 2));
+          const angle = (Math.atan2(ptNext.y - ptPrev.y, ptNext.x - ptPrev.x) * 180) / Math.PI;
+          const scale = raw < 0.12 ? 0.68 + (raw / 0.12) * 0.32 : raw > 0.9 ? 1 - ((raw - 0.9) / 0.1) * 0.14 : 1;
+
+          plane.style.left = `${(pt.x / VB_W) * 100}%`;
+          plane.style.top = `${(pt.y / VB_H) * 100}%`;
+          plane.style.transform = `translate(-50%, -50%) rotate(${angle.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+
+          if (raw < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            rafId = null;
+          }
+        }
+
+        rafId = requestAnimationFrame(step);
+      }
+
+      pins.forEach((pin) => {
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          flyTo(pin);
+        });
+      });
     })();
   </script>
 </body>
