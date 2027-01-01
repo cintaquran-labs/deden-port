@@ -947,6 +947,146 @@
       margin: 0 0.35rem;
     }
 
+    .journey-photo-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      background: rgba(10, 8, 6, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+
+    .journey-photo-popup.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .journey-photo-popup-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.75rem, 1.8vw, 1.5rem);
+      width: 100%;
+      max-width: min(94vw, 1280px);
+      max-height: 88vh;
+    }
+
+    .journey-photo-card {
+      flex: 0 1 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 240, 224, 0.24);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78);
+      background: #14100d;
+      transform-origin: center center;
+      transform: translate(var(--card-origin-x, 0px), var(--card-origin-y, 0px)) scale(0.03);
+      opacity: 0;
+      transition: transform 0.46s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.34s ease;
+      will-change: transform, opacity;
+    }
+
+    .journey-photo-popup.is-open .journey-photo-card {
+      transform: translate(0px, 0px) scale(1);
+      opacity: 1;
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .journey-photo-card.is-portrait {
+      width: min(24vw, 310px);
+      aspect-ratio: 3 / 4;
+    }
+
+    .journey-photo-card.is-square {
+      width: min(29vw, 370px);
+      aspect-ratio: 1 / 1;
+    }
+
+    .journey-photo-card.is-landscape {
+      width: min(40vw, 520px);
+      aspect-ratio: 4 / 3;
+    }
+
+    .journey-photo-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+    }
+
+    .journey-photo-popup-grid.is-pair .journey-photo-card.is-portrait {
+      width: min(34vw, 390px);
+      max-height: 76vh;
+    }
+
+    .journey-photo-popup-grid.is-pair .journey-photo-card.is-landscape {
+      width: min(46vw, 600px);
+      max-height: 76vh;
+    }
+
+    .journey-photo-popup-grid.is-single .journey-photo-card {
+      width: min(86vw, 560px);
+      max-height: 82vh;
+    }
+
+    .journey-photo-popup-grid.is-single .journey-photo-card.is-portrait {
+      width: min(80vw, 460px);
+      max-height: 82vh;
+    }
+
+    @media (max-width: 760px) {
+      .journey-photo-popup-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        max-width: 94vw;
+      }
+
+      .journey-photo-popup-grid.is-single {
+        display: flex;
+        justify-content: center;
+      }
+
+      .journey-photo-popup-grid.is-single .journey-photo-card {
+        width: min(92vw, 460px);
+      }
+
+      .journey-photo-popup-grid.is-pair:has(.is-landscape) {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .journey-photo-popup-grid.is-pair:has(.is-landscape) .journey-photo-card {
+        width: min(92vw, 380px);
+        max-height: 44vh;
+      }
+
+      .journey-photo-card.is-landscape,
+      .journey-photo-popup-grid:not(.is-pair):not(.is-single) .journey-photo-card:nth-child(2) {
+        grid-column: 1 / -1;
+        width: 100%;
+        order: -1;
+        max-height: 46vh;
+      }
+
+      .journey-photo-card.is-portrait,
+      .journey-photo-card.is-square,
+      .journey-photo-popup-grid.is-pair .journey-photo-card.is-portrait {
+        width: 100%;
+      }
+    }
+
     .journey-compass {
       position: absolute;
       left: clamp(-0.5rem, -1.5vw, -1.25rem);
@@ -1831,6 +1971,17 @@
       </div>
     </section>
 
+    <div
+      id="journey-photo-popup"
+      class="journey-photo-popup"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-label="Foto Perjalanan"
+    >
+      <div id="journey-photo-popup-grid" class="journey-photo-popup-grid"></div>
+    </div>
+
     <!-- Relevant Section 1: Client Feedback -->
     <section id="feedback" class="section">
       <div class="container">
@@ -2593,14 +2744,215 @@
       const VB_H = 548.6;
       const DURATION = 1950;
 
+      const PIN_PHOTOS = {
+        Turki: [
+          {
+            src: '/assets/aistudio/Foto_Turki_8ab3b531.jpg',
+            alt: 'Foto Perjalanan Turki — Hagia Sophia',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/Foto_Turki_2__2__b887748c.jpg',
+            alt: 'Foto Perjalanan Turki — Bosphorus',
+            orientation: 'landscape',
+          },
+          {
+            src: '/assets/aistudio/Foto_Turki_3_63a6977b.jpg',
+            alt: 'Foto Perjalanan Turki — Masjid',
+            orientation: 'portrait',
+          },
+        ],
+        Dubai: [
+          {
+            src: '/assets/aistudio/Dubai__3__3fb9f994.jpeg',
+            alt: 'Foto Perjalanan Dubai — Old Baladiya Street',
+            orientation: 'square',
+          },
+          {
+            src: '/assets/aistudio/Dubai__2__4ffb8b37.jpeg',
+            alt: 'Foto Perjalanan Dubai — Burj Khalifa',
+            orientation: 'square',
+          },
+          {
+            src: '/assets/aistudio/Dubai_4_a7a59d0d.jpeg',
+            alt: 'Foto Perjalanan Dubai — Museum of the Future',
+            orientation: 'portrait',
+          },
+        ],
+        'Abu Dhabi': [
+          {
+            src: '/assets/aistudio/Abu_Dhabi_2__2__9408e9c8.jpeg',
+            alt: 'Foto Perjalanan Abu Dhabi — Sheikh Zayed Grand Mosque',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/Abu_DHabi_6babe89c.jpeg',
+            alt: 'Foto Perjalanan Abu Dhabi — Kolam & Pilar Masjid Agung Sheikh Zayed',
+            orientation: 'square',
+          },
+          {
+            src: '/assets/aistudio/Abu_Dhabi_2__1__a4b7159c.jpeg',
+            alt: 'Foto Perjalanan Abu Dhabi — Ferrari World Yas Island',
+            orientation: 'portrait',
+          },
+        ],
+        Egypt: [
+          {
+            src: '/assets/aistudio/Egypt__1__1a7acf03.jpeg',
+            alt: 'Foto Perjalanan Egypt — Sungai Nil',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/Egypt__2__7c668746.jpeg',
+            alt: 'Foto Perjalanan Egypt — Piramida Giza',
+            orientation: 'portrait',
+          },
+        ],
+        Ethiopia: [
+          {
+            src: '/assets/aistudio/WhatsApp_Image_2027-01-01_at_06.44.35_23629651.jpeg',
+            alt: 'Foto Perjalanan Ethiopia — Bilalul Habeshi Center',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/WhatsApp_Image_2027-01-01_at_06.44.33_c5deef71.jpeg',
+            alt: 'Foto Perjalanan Ethiopia — Ethiopian Cultural Ambassador',
+            orientation: 'landscape',
+          },
+        ],
+        Oman: [
+          {
+            src: '/assets/aistudio/Oman_f17e3f8b.jpeg',
+            alt: 'Foto Perjalanan Oman',
+            orientation: 'square',
+          },
+        ],
+        China: [
+          {
+            src: '/assets/aistudio/China_953ccb8e.jpeg',
+            alt: 'Foto Perjalanan China',
+            orientation: 'portrait',
+          },
+        ],
+        'Saudi Arabia': [
+          {
+            src: '/assets/aistudio/WhatsApp_Image_2027-01-01_at_06.35.21__1__b1f5bb46.jpeg',
+            alt: 'Foto Perjalanan Saudi Arabia — Masjid Nabawi',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/WhatsApp_Image_2027-01-01_at_06.35.19__1__97a7febd.jpeg',
+            alt: 'Foto Perjalanan Saudi Arabia — Masjidil Haram',
+            orientation: 'portrait',
+          },
+          {
+            src: '/assets/aistudio/WhatsApp_Image_2027-01-01_at_06.35.18_1c8ea34a.jpeg',
+            alt: 'Foto Perjalanan Saudi Arabia — Majelis',
+            orientation: 'portrait',
+          },
+        ],
+      };
+
       const glowPath = document.getElementById('flight-glow-path');
       const dashedPath = document.getElementById('flight-dashed-path');
       const maskPath = document.getElementById('flight-mask-path');
       const plane = document.getElementById('journey-plane');
       const badge = document.getElementById('journey-route-badge');
       const pins = document.querySelectorAll('.journey-pin');
+      const photoPopup = document.getElementById('journey-photo-popup');
+      const photoPopupGrid = document.getElementById('journey-photo-popup-grid');
 
       let rafId = null;
+      let popupTimerId = null;
+      let activePopupPin = null;
+      let renderedDestName = null;
+
+      function renderPopupPhotos(destName, photos) {
+        if (!photos || !photos.length || renderedDestName === destName) return;
+        renderedDestName = destName;
+        photoPopupGrid.innerHTML = '';
+        photoPopupGrid.classList.toggle('is-single', photos.length === 1);
+        photoPopupGrid.classList.toggle('is-pair', photos.length === 2);
+        photos.forEach((photo) => {
+          const card = document.createElement('div');
+          card.className = `journey-photo-card is-${photo.orientation || 'portrait'}`;
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.alt || 'Foto Perjalanan';
+          img.decoding = 'async';
+          card.appendChild(img);
+          photoPopupGrid.appendChild(card);
+        });
+      }
+
+      function setPopupOriginFromPin(pin) {
+        const cards = photoPopupGrid.querySelectorAll('.journey-photo-card');
+        if (!pin) {
+          cards.forEach((card) => {
+            card.style.setProperty('--card-origin-x', '0px');
+            card.style.setProperty('--card-origin-y', '0px');
+          });
+          return;
+        }
+        const pinRect = pin.getBoundingClientRect();
+        const pinCenterX = pinRect.left + pinRect.width / 2;
+        const pinCenterY = pinRect.top + pinRect.height * 0.72;
+
+        cards.forEach((card) => {
+          const prevTransition = card.style.transition;
+          const prevTransform = card.style.transform;
+          card.style.transition = 'none';
+          card.style.transform = 'translate(0px, 0px) scale(1)';
+          const cardRect = card.getBoundingClientRect();
+          const dx = pinCenterX - (cardRect.left + cardRect.width / 2);
+          const dy = pinCenterY - (cardRect.top + cardRect.height / 2);
+          card.style.setProperty('--card-origin-x', `${dx.toFixed(1)}px`);
+          card.style.setProperty('--card-origin-y', `${dy.toFixed(1)}px`);
+          card.style.transform = prevTransform;
+          card.style.transition = prevTransition;
+        });
+      }
+
+      function hidePhotoPopup() {
+        if (popupTimerId) {
+          clearTimeout(popupTimerId);
+          popupTimerId = null;
+        }
+        if (activePopupPin) {
+          setPopupOriginFromPin(activePopupPin);
+        }
+        photoPopup.classList.remove('is-open');
+        photoPopup.setAttribute('aria-hidden', 'true');
+      }
+
+      function showPhotoPopup(destName, photos, sourcePin) {
+        if (!photos || !photos.length) return;
+        activePopupPin = sourcePin || null;
+        renderPopupPhotos(destName, photos);
+        const cards = photoPopupGrid.querySelectorAll('.journey-photo-card');
+        cards.forEach((card) => {
+          card.style.transition = 'none';
+        });
+        setPopupOriginFromPin(activePopupPin);
+        void photoPopupGrid.offsetWidth;
+        cards.forEach((card) => {
+          card.style.transition = '';
+        });
+        photoPopup.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => {
+          photoPopup.classList.add('is-open');
+        });
+      }
+
+      photoPopup.addEventListener('click', () => {
+        hidePhotoPopup();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && photoPopup.classList.contains('is-open')) {
+          hidePhotoPopup();
+        }
+      });
 
       function easeInOutCubic(t) {
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -2611,6 +2963,7 @@
           cancelAnimationFrame(rafId);
           rafId = null;
         }
+        hidePhotoPopup();
         glowPath.setAttribute('d', '');
         dashedPath.setAttribute('d', '');
         maskPath.setAttribute('d', '');
@@ -2621,6 +2974,7 @@
 
       function flyTo(destPin) {
         const destName = destPin.dataset.name;
+        hidePhotoPopup();
         if (destName === ORIGIN.name) {
           clearFlight();
           return;
@@ -2659,6 +3013,10 @@
         badge.classList.add('is-visible');
         plane.classList.add('is-visible');
 
+        if (PIN_PHOTOS[destName]) {
+          renderPopupPhotos(destName, PIN_PHOTOS[destName]);
+        }
+
         const startTime = performance.now();
 
         function step(now) {
@@ -2682,6 +3040,12 @@
             rafId = requestAnimationFrame(step);
           } else {
             rafId = null;
+            if (PIN_PHOTOS[destName]) {
+              popupTimerId = setTimeout(() => {
+                popupTimerId = null;
+                showPhotoPopup(destName, PIN_PHOTOS[destName], destPin);
+              }, 180);
+            }
           }
         }
 
